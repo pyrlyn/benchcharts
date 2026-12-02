@@ -45,6 +45,16 @@ class ChartTest(unittest.TestCase):
         chart = Chart("t", "s", columns=1).add(p)
         self.assertIn("2.00\u00d7", chart.svg())
 
+    def test_column_label_modes_render(self):
+        sizes = [f"{2 ** i} KiB" for i in range(16)]
+        ordered = ColumnPanel("t", "n", sizes, [Series("ours", list(range(1, 17)))], ordered=True)
+        long_ = ColumnPanel("t", "n", ["averyveryverylongidentifier"] * 6, [Series("ours", [1] * 6)])
+        for panel, mode in ((ordered, "thin"), (long_, "rotate")):
+            svg = Chart("t", "s", columns=1).add(panel).svg()
+            self.assertEqual(panel._layout.mode, mode)
+            ET.fromstring(svg)
+        self.assertIn('transform="rotate(-35', Chart("t", "s", columns=1).add(long_).svg())
+
     def test_cli(self):
         buf = io.StringIO()
         with redirect_stdout(buf):
