@@ -2,7 +2,118 @@
 
 Benchmark charts in the Pyrlyn style, with the Python standard library only.
 
-The library lands in the first pull request.
+Our project is drawn in the brand accent and the baseline it is compared with in neutral gray. Each
+chart is one transparent SVG that reads on both the light and the dark GitHub theme. The output is
+deterministic: the same data gives byte-identical SVG, so charts can be regenerated in CI and
+checked with `git diff`. PNG export uses whatever renderer is installed (Chrome/Chromium,
+`rsvg-convert`, `resvg` or `cairosvg`).
+
+Used by the benchmark reports of [zgc](https://github.com/pyrlyn/zgc),
+[zhttpd](https://github.com/pyrlyn/zhttpd) and [zjit](https://github.com/pyrlyn/zjit).
+
+![Horizontal bar panels](docs/demo-bars.svg)
+![Column panels](docs/demo-columns.svg)
+
+## Install
+
+The package is not on PyPI. Install a tagged version straight from this repository:
+
+```sh
+python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchcharts@v0.1.0"
+```
+
+or from the package index published on GitHub Pages from the
+[releases](https://github.com/pyrlyn/benchcharts/releases):
+
+```sh
+python3 -m pip install --extra-index-url https://pyrlyn.github.io/benchcharts/simple pyrlyn-charts==0.1.0
+```
+
+Requires Python 3.9 or newer and nothing else.
+
+## Usage
+
+```python
+from pyrlyn_charts import BASE, OURS, Bar, Chart, ColumnPanel, Group, Panel, Series, save_png
+
+chart = Chart("zhttpd vs nginx: 1 KiB static file", "HTTP/1.1, 64 connections. Median of 5 runs.",
+              kicker="zhttpd \u00b7 benchmarks", legend=[("zhttpd", OURS), ("nginx", BASE)])
+chart.add(Panel("Throughput", "Keep-alive \u00b7 higher is better",
+                [Group(None, [Bar(91234, OURS, name="zhttpd", lo=88000, hi=93500),
+                              Bar(74120, BASE, name="nginx", lo=70100, hi=76000)])],
+                unit="requests per second", bar_h=22))
+chart.add(Panel("Latency", "Keep-alive \u00b7 lower is better",
+                [Group(p, [Bar(z, OURS), Bar(n, BASE)]) for p, z, n in
+                 (("p50", 0.41, 0.52), ("p95", 0.88, 1.31), ("p99", 1.6, 2.9))],
+                unit="milliseconds", bar_h=13))
+chart.save("chart.svg")
+save_png("chart.svg", "chart.png")   # returns None (and warns) when no renderer is installed
+```
+
+Command line:
+
+```sh
+pyrlyn-charts png chart.svg chart.png --scale 2   # SVG -> transparent PNG
+pyrlyn-charts tokens                              # palette, fonts and spacing as JSON
+pyrlyn-charts demo out/                           # one sample chart per panel type
+```
+
+## Building blocks
+
+| API | What it draws |
+| --- | --- |
+| `Chart(title, subtitle, legend, footnote, width=960, columns=2, kicker)` | The page: kicker, title, subtitle, legend chips, a grid of cards, footnotes. |
+| `Panel(title, note, items, unit, fmt, bar_h, badges)` | Horizontal bars on a shared axis. `items` are `Group(label, [Bar, ...])` and `Header(text)`. |
+| `Bar(value, role, style, name, lo, hi, paired, inner)` | One bar: `OURS`/`BASE`, solid or outline, optional min-max rail, or a paired range (e.g. peak / mean RSS). |
+| `MatrixPanel(title, note, rows, cols, cells, unit)` | Results along two axes (e.g. algorithm x build mode), a data bar in every cell, best value in accent. |
+| `ColumnPanel(title, note, categories, series, unit, ordered)` | Grouped vertical bars over categories (scenarios, sizes); `Series(name, values, role, style)`. |
+| Legend items `(name, role[, style])` | Chips: a dot for a series, an outlined swatch for `style="outline"`, a short bar for `KEY` (an encoding, not a series); `None` adds a gap. |
+| Ratio badges | `badges=True` (default) puts the ratio to the baseline next to every bar or column of ours. |
+| `tokens()`, `COLORS`, `MONO`, `SANS`, ... | Theme tokens. |
+| `fmt_value`, `fmt_ratio`, `fmt_tick`, `time_unit`, `nice_ticks` | Number formatting. |
+
+### Axis handling
+
+Labels never overlap:
+
+- Value axes drop to fewer, rounder ticks until every tick label has room (`fit_ticks`,
+  `fit_ticks_vertical`).
+- Category labels under columns stay on one line when they fit their slot, wrap onto two lines at
+  natural break points (space, `_`, `-`, `/`, `.`), and only as a last resort are drawn at an angle.
+  On an ordered axis (`ColumnPanel(..., ordered=True)`) labels that do not fit are thinned to every
+  k-th one instead (`layout_categories`).
+- Long group labels of horizontal bar panels wrap onto up to three lines and the card grows to fit
+  (`wrap_label`).
+
+## Design
+
+- Palette: accent `#3B7DF0` (between the brand accent `#2F6BDB` on light and `#4C8DFF` on dark),
+  baseline gray `#8B949E`, text gray `#727B87`. All mid-tones, readable on `#ffffff` and `#0d1117`.
+- Type: IBM Plex Mono (then JetBrains Mono, the system monospace) for numbers and identifiers; a
+  system sans (Inter, then the OS UI font) for titles and captions.
+- Plain SVG presentation attributes only: no `<style>`, web fonts, scripts or
+  `prefers-color-scheme` (inside an `<img>` it follows the OS, not the GitHub theme).
+
+## Development
+
+```sh
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+`tests/golden/` holds the demo charts; a change that alters the output on purpose regenerates them
+with `PYTHONPATH=src python3 -m pyrlyn_charts demo tests/golden --no-png` (copy them to `docs/` as
+well). Consumers check their own charts for byte-identical output in their CI.
+
+## Releasing
+
+1. Bump `__version__` in `src/pyrlyn_charts/__init__.py` and `CHANGELOG.md` in a pull request.
+2. After it is merged, tag the merge commit on `main`: `git tag v0.1.0 && git push origin v0.1.0`.
+3. The [Release workflow](.github/workflows/release.yml) builds the sdist and wheel and attaches
+   them to a GitHub Release, using only `GITHUB_TOKEN`. GitHub Packages has no Python registry,
+   so there is no PyPI-style upload.
+4. Optional package index: set Settings > Pages > Source to "GitHub Actions" and the repository
+   variable `PUBLISH_PAGES_INDEX` to `true`; the workflow then also publishes a PEP 503 index at
+   `https://pyrlyn.github.io/benchcharts/simple/` linking to the release files with their SHA-256.
 
 ## License
 

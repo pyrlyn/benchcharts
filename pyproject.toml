@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyrlyn-charts"
+dynamic = ["version"]
+description = "Benchmark charts in the Pyrlyn style: deterministic SVG (and PNG) with the Python standard library only."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.9"
+authors = [{ name = "pyrlyn" }]
+keywords = ["benchmark", "chart", "svg", "plot"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/pyrlyn/benchcharts"
+Source = "https://github.com/pyrlyn/benchcharts"
+Issues = "https://github.com/pyrlyn/benchcharts/issues"
+
+[project.scripts]
+pyrlyn-charts = "pyrlyn_charts.__main__:main"
+
+[tool.hatch.version]
+path = "src/pyrlyn_charts/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyrlyn_charts"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/pyrlyn_charts", "tests", "scripts", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE"]
