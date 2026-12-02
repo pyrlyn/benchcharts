@@ -22,6 +22,7 @@ from .png import png_converter, save_png
 from .svg import card, esc, mono_w, sans_w, txt
 from .theme import (BASE, CARD_GAP, COLORS, KEY, MARGIN, MONO, OURS, PAD, RULE, RX, SANS, TEXT,
                     tokens)
+from .zbmk import REPORT_FORMAT_CURRENT, REPORT_FORMAT_MIN, ZbmkError, charts_from_report, load_report
 
 __version__ = "0.1.0"
 
@@ -39,5 +40,7 @@ __all__ = [
     "txt", "esc", "mono_w", "sans_w", "card", "legend_chip",
     # export
     "save_png", "png_converter",
+    # zbmk reports
+    "load_report", "charts_from_report", "ZbmkError", "REPORT_FORMAT_CURRENT", "REPORT_FORMAT_MIN",
     "__version__",
 ]

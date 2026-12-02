@@ -15,4 +15,7 @@ output) and extended for pyrlyn/zjit.
   category labels stay on one line, wrap at natural break points, thin to every k-th label on
   ordered axes or angle as a last resort (`layout_categories`, `wrap_label`).
 - `save_png` via Chrome/Chromium, rsvg-convert, resvg or cairosvg; `pyrlyn-charts` CLI
-  (`png`, `tokens`, `demo`).
+  (`png`, `tokens`, `demo`, `zbmk`).
+- `load_report` / `charts_from_report` and `pyrlyn-charts zbmk REPORT.json`: read a
+  [zbmk](https://github.com/pyrlyn/zbmk) JSON report (`format_version` 1-5) and draw invoke,
+  HTTP load and n2n charts. Official zbmk sample fixture: `tests/fixtures/zbmk-mobile.json`.

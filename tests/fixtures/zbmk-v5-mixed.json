@@ -1,0 +1,594 @@
+{
+  "format_version": 5,
+  "suite": {
+    "name": "mixed",
+    "description": "Synthetic format_version 5 report for loader tests.",
+    "profile": "server",
+    "path": "suites/mixed.toml",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "started_unix_ms": 1,
+  "finished_unix_ms": 2,
+  "zbmk": {
+    "version": "0.1.0",
+    "rustc": "rustc 1.100.0",
+    "target": "aarch64-apple-darwin",
+    "profile": "release",
+    "rustflags": ""
+  },
+  "host": {
+    "os": "Darwin",
+    "os_version": "macOS 27.0.1",
+    "kernel": "27.0.0",
+    "arch": "arm64",
+    "cpu_brand": "Apple M3 Max",
+    "physical_cores": 16,
+    "logical_cores": 16,
+    "total_memory_bytes": 68719476736
+  },
+  "env": {},
+  "tools": [],
+  "runtimes": [
+    {
+      "name": "kwa",
+      "kind": "kwa",
+      "program": "kwa",
+      "path": "/opt/kwa",
+      "status": "ok",
+      "note": null,
+      "version": null,
+      "binary_sha256": null,
+      "binary_size_bytes": 1754936
+    },
+    {
+      "name": "wasmtime",
+      "kind": "wasmtime",
+      "program": "wasmtime",
+      "path": "/opt/wasmtime",
+      "status": "ok",
+      "note": null,
+      "version": "wasmtime 50.0.1",
+      "binary_sha256": null,
+      "binary_size_bytes": 56827680
+    },
+    {
+      "name": "wasmer",
+      "kind": "wasmer",
+      "program": "wasmer",
+      "path": null,
+      "status": "unavailable",
+      "note": "not on PATH",
+      "version": null,
+      "binary_sha256": null,
+      "binary_size_bytes": null
+    }
+  ],
+  "cases": [
+    {
+      "benchmark": "fib-30",
+      "runtime": "kwa",
+      "kind": "invoke",
+      "status": "ok",
+      "note": null,
+      "command": [
+        "kwa",
+        "run",
+        "fib.wasm",
+        "fib",
+        "30"
+      ],
+      "module": "fib.wasm",
+      "module_sha256": null,
+      "settings": {
+        "warmups": 1,
+        "runs": 3,
+        "timeout_ms": 30000,
+        "sample_interval_ms": 2
+      },
+      "cold_start": {
+        "wall_ns": 8000000,
+        "user_cpu_ns": 4000000,
+        "sys_cpu_ns": 2000000,
+        "cpu_percent": 75.0,
+        "peak_rss_bytes": 4000000,
+        "rss_samples": 2,
+        "exit_code": 0,
+        "signal": null,
+        "ttfb_ns": 1000000
+      },
+      "metrics": {
+        "wall_ns": {
+          "n": 3,
+          "min": 5000000,
+          "max": 5000000,
+          "mean": 5000000,
+          "stddev": 0.0,
+          "p50": 5000000,
+          "p95": 5000000,
+          "p99": 5000000
+        },
+        "user_cpu_ns": {
+          "n": 3,
+          "min": 3000000,
+          "max": 3000000,
+          "mean": 3000000,
+          "stddev": 0.0,
+          "p50": 3000000,
+          "p95": 3000000,
+          "p99": 3000000
+        },
+        "sys_cpu_ns": {
+          "n": 3,
+          "min": 1000000,
+          "max": 1000000,
+          "mean": 1000000,
+          "stddev": 0.0,
+          "p50": 1000000,
+          "p95": 1000000,
+          "p99": 1000000
+        },
+        "cpu_percent": {
+          "n": 3,
+          "min": 80.0,
+          "max": 80.0,
+          "mean": 80.0,
+          "stddev": 0.0,
+          "p50": 80.0,
+          "p95": 80.0,
+          "p99": 80.0
+        },
+        "cores_used_mean": 0.8,
+        "peak_rss_bytes": {
+          "n": 3,
+          "min": 3000000,
+          "max": 3000000,
+          "mean": 3000000,
+          "stddev": 0.0,
+          "p50": 3000000,
+          "p95": 3000000,
+          "p99": 3000000
+        },
+        "rss_sampled": {
+          "count": 4,
+          "min_bytes": 1000000,
+          "max_bytes": 3000000,
+          "mean_bytes": 2000000
+        },
+        "ops_per_run": 1,
+        "throughput_per_s": 200.0,
+        "ttfb_ns": {
+          "n": 3,
+          "min": 500000,
+          "max": 500000,
+          "mean": 500000,
+          "stddev": 0.0,
+          "p50": 500000,
+          "p95": 500000,
+          "p99": 500000
+        }
+      },
+      "runs": []
+    },
+    {
+      "benchmark": "fib-30",
+      "runtime": "wasmtime",
+      "kind": "invoke",
+      "status": "ok",
+      "note": null,
+      "command": [
+        "wasmtime",
+        "run",
+        "--invoke",
+        "fib",
+        "fib.wasm",
+        "30"
+      ],
+      "module": "fib.wasm",
+      "module_sha256": null,
+      "settings": {
+        "warmups": 1,
+        "runs": 3,
+        "timeout_ms": 30000,
+        "sample_interval_ms": 2
+      },
+      "cold_start": {
+        "wall_ns": 12000000,
+        "user_cpu_ns": 6000000,
+        "sys_cpu_ns": 3000000,
+        "cpu_percent": 75.0,
+        "peak_rss_bytes": 10000000,
+        "rss_samples": 2,
+        "exit_code": 0,
+        "signal": null,
+        "ttfb_ns": 2000000
+      },
+      "metrics": {
+        "wall_ns": {
+          "n": 3,
+          "min": 10000000,
+          "max": 10000000,
+          "mean": 10000000,
+          "stddev": 0.0,
+          "p50": 10000000,
+          "p95": 10000000,
+          "p99": 10000000
+        },
+        "user_cpu_ns": {
+          "n": 3,
+          "min": 6000000,
+          "max": 6000000,
+          "mean": 6000000,
+          "stddev": 0.0,
+          "p50": 6000000,
+          "p95": 6000000,
+          "p99": 6000000
+        },
+        "sys_cpu_ns": {
+          "n": 3,
+          "min": 2000000,
+          "max": 2000000,
+          "mean": 2000000,
+          "stddev": 0.0,
+          "p50": 2000000,
+          "p95": 2000000,
+          "p99": 2000000
+        },
+        "cpu_percent": {
+          "n": 3,
+          "min": 80.0,
+          "max": 80.0,
+          "mean": 80.0,
+          "stddev": 0.0,
+          "p50": 80.0,
+          "p95": 80.0,
+          "p99": 80.0
+        },
+        "cores_used_mean": 0.8,
+        "peak_rss_bytes": {
+          "n": 3,
+          "min": 9000000,
+          "max": 9000000,
+          "mean": 9000000,
+          "stddev": 0.0,
+          "p50": 9000000,
+          "p95": 9000000,
+          "p99": 9000000
+        },
+        "rss_sampled": null,
+        "ops_per_run": 1,
+        "throughput_per_s": 100.0,
+        "ttfb_ns": {
+          "n": 3,
+          "min": 1000000,
+          "max": 1000000,
+          "mean": 1000000,
+          "stddev": 0.0,
+          "p50": 1000000,
+          "p95": 1000000,
+          "p99": 1000000
+        }
+      },
+      "runs": []
+    },
+    {
+      "benchmark": "fib-30",
+      "runtime": "wasmer",
+      "kind": "invoke",
+      "status": "unavailable",
+      "note": "not on PATH",
+      "command": [],
+      "module": "fib.wasm",
+      "module_sha256": null,
+      "settings": {
+        "warmups": 1,
+        "runs": 3,
+        "timeout_ms": 30000,
+        "sample_interval_ms": 2
+      },
+      "cold_start": null,
+      "metrics": null,
+      "runs": []
+    },
+    {
+      "benchmark": "hello-http",
+      "runtime": "kwa",
+      "kind": "http_load",
+      "status": "ok",
+      "note": null,
+      "command": [
+        "kwa"
+      ],
+      "module": "http_hello.wasm",
+      "module_sha256": null,
+      "settings": {
+        "warmups": 1,
+        "runs": 3,
+        "timeout_ms": 30000,
+        "sample_interval_ms": 2
+      },
+      "cold_start": null,
+      "metrics": null,
+      "runs": [],
+      "load": {
+        "url": "http://127.0.0.1:8080/",
+        "cold_ttfb_ns": 2000000,
+        "levels": [
+          {
+            "concurrency": 8,
+            "duration_ms": 1000,
+            "requests": 800,
+            "ok": 800,
+            "failed": 0,
+            "rps": 800.0,
+            "latency_ns": {
+              "n": 800,
+              "min": 4000000,
+              "max": 4000000,
+              "mean": 4000000,
+              "stddev": 0.0,
+              "p50": 4000000,
+              "p95": 4000000,
+              "p99": 4000000
+            },
+            "request_duration_ns": {
+              "n": 800,
+              "min": 4000000,
+              "max": 4000000,
+              "mean": 4000000,
+              "stddev": 0.0,
+              "p50": 4000000,
+              "p95": 4000000,
+              "p99": 4000000
+            },
+            "ttfb_ns": {
+              "n": 800,
+              "min": 1000000,
+              "max": 1000000,
+              "mean": 1000000,
+              "stddev": 0.0,
+              "p50": 1000000,
+              "p95": 1000000,
+              "p99": 1000000
+            },
+            "peak_rss_bytes": 8000000
+          },
+          {
+            "concurrency": 32,
+            "duration_ms": 1000,
+            "requests": 2000,
+            "ok": 2000,
+            "failed": 0,
+            "rps": 2000.0,
+            "latency_ns": {
+              "n": 2000,
+              "min": 8000000,
+              "max": 8000000,
+              "mean": 8000000,
+              "stddev": 0.0,
+              "p50": 8000000,
+              "p95": 8000000,
+              "p99": 8000000
+            },
+            "request_duration_ns": {
+              "n": 2000,
+              "min": 8000000,
+              "max": 8000000,
+              "mean": 8000000,
+              "stddev": 0.0,
+              "p50": 8000000,
+              "p95": 8000000,
+              "p99": 8000000
+            },
+            "ttfb_ns": {
+              "n": 2000,
+              "min": 2000000,
+              "max": 2000000,
+              "mean": 2000000,
+              "stddev": 0.0,
+              "p50": 2000000,
+              "p95": 2000000,
+              "p99": 2000000
+            },
+            "peak_rss_bytes": 12000000
+          }
+        ]
+      }
+    },
+    {
+      "benchmark": "hello-http",
+      "runtime": "wasmtime",
+      "kind": "http_load",
+      "status": "ok",
+      "note": null,
+      "command": [
+        "wasmtime",
+        "serve"
+      ],
+      "module": "http_hello.wasm",
+      "module_sha256": null,
+      "settings": {
+        "warmups": 1,
+        "runs": 3,
+        "timeout_ms": 30000,
+        "sample_interval_ms": 2
+      },
+      "cold_start": null,
+      "metrics": null,
+      "runs": [],
+      "load": {
+        "url": "http://127.0.0.1:8080/",
+        "cold_ttfb_ns": 3000000,
+        "levels": [
+          {
+            "concurrency": 8,
+            "duration_ms": 1000,
+            "requests": 400,
+            "ok": 400,
+            "failed": 0,
+            "rps": 400.0,
+            "latency_ns": {
+              "n": 400,
+              "min": 8000000,
+              "max": 8000000,
+              "mean": 8000000,
+              "stddev": 0.0,
+              "p50": 8000000,
+              "p95": 8000000,
+              "p99": 8000000
+            },
+            "request_duration_ns": {
+              "n": 400,
+              "min": 8000000,
+              "max": 8000000,
+              "mean": 8000000,
+              "stddev": 0.0,
+              "p50": 8000000,
+              "p95": 8000000,
+              "p99": 8000000
+            },
+            "ttfb_ns": {
+              "n": 400,
+              "min": 2000000,
+              "max": 2000000,
+              "mean": 2000000,
+              "stddev": 0.0,
+              "p50": 2000000,
+              "p95": 2000000,
+              "p99": 2000000
+            },
+            "peak_rss_bytes": 20000000
+          },
+          {
+            "concurrency": 32,
+            "duration_ms": 1000,
+            "requests": 900,
+            "ok": 900,
+            "failed": 0,
+            "rps": 900.0,
+            "latency_ns": {
+              "n": 900,
+              "min": 16000000,
+              "max": 16000000,
+              "mean": 16000000,
+              "stddev": 0.0,
+              "p50": 16000000,
+              "p95": 16000000,
+              "p99": 16000000
+            },
+            "request_duration_ns": {
+              "n": 900,
+              "min": 16000000,
+              "max": 16000000,
+              "mean": 16000000,
+              "stddev": 0.0,
+              "p50": 16000000,
+              "p95": 16000000,
+              "p99": 16000000
+            },
+            "ttfb_ns": {
+              "n": 900,
+              "min": 4000000,
+              "max": 4000000,
+              "mean": 4000000,
+              "stddev": 0.0,
+              "p50": 4000000,
+              "p95": 4000000,
+              "p99": 4000000
+            },
+            "peak_rss_bytes": 24000000
+          }
+        ]
+      }
+    },
+    {
+      "benchmark": "echo-stdio",
+      "runtime": "kwa",
+      "kind": "n2n",
+      "status": "ok",
+      "note": null,
+      "command": [
+        "kwa"
+      ],
+      "module": null,
+      "module_sha256": null,
+      "settings": {
+        "warmups": 1,
+        "runs": 3,
+        "timeout_ms": 30000,
+        "sample_interval_ms": 2
+      },
+      "cold_start": null,
+      "metrics": null,
+      "runs": [],
+      "n2n": {
+        "transport": "stdio",
+        "concurrency": 2,
+        "count": 8,
+        "exchanges": 16,
+        "ok": 16,
+        "mismatch": 0,
+        "timeout": 0,
+        "failed": 0,
+        "correctness_ratio": 1.0,
+        "exchange_ns": {
+          "n": 16,
+          "min": 200000,
+          "max": 200000,
+          "mean": 200000,
+          "stddev": 0.0,
+          "p50": 200000,
+          "p95": 200000,
+          "p99": 200000
+        }
+      }
+    },
+    {
+      "benchmark": "echo-stdio",
+      "runtime": "wasmtime",
+      "kind": "n2n",
+      "status": "ok",
+      "note": null,
+      "command": [
+        "wasmtime"
+      ],
+      "module": null,
+      "module_sha256": null,
+      "settings": {
+        "warmups": 1,
+        "runs": 3,
+        "timeout_ms": 30000,
+        "sample_interval_ms": 2
+      },
+      "cold_start": null,
+      "metrics": null,
+      "runs": [],
+      "n2n": {
+        "transport": "stdio",
+        "concurrency": 2,
+        "count": 8,
+        "exchanges": 16,
+        "ok": 16,
+        "mismatch": 0,
+        "timeout": 0,
+        "failed": 0,
+        "correctness_ratio": 1.0,
+        "exchange_ns": {
+          "n": 16,
+          "min": 400000,
+          "max": 400000,
+          "mean": 400000,
+          "stddev": 0.0,
+          "p50": 400000,
+          "p95": 400000,
+          "p99": 400000
+        }
+      }
+    }
+  ],
+  "totals": {
+    "ok": 6,
+    "failed": 0,
+    "pending": 0,
+    "unavailable": 1
+  }
+}

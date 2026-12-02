@@ -3,6 +3,7 @@
     pyrlyn-charts png CHART.svg [OUT.png] [--scale 2]   render an SVG to a transparent PNG
     pyrlyn-charts tokens                                print the theme tokens as JSON
     pyrlyn-charts demo DIR                              write one sample chart per panel type
+    pyrlyn-charts zbmk REPORT.json [DIR] [--ours NAME]  charts from a zbmk JSON report
     pyrlyn-charts --version
 """
 import argparse
@@ -12,6 +13,7 @@ import sys
 
 from . import (BASE, KEY, OURS, Bar, Chart, ColumnPanel, Group, Header, MatrixPanel, Panel, Series,
                __version__, png_converter, save_png, tokens)
+from .zbmk import ZbmkError, charts_from_report, load_report
 
 
 def demo_charts():
@@ -67,6 +69,13 @@ def main(argv=None):
     d = sub.add_parser("demo", help="write one sample chart per panel type (SVG, and PNG if possible)")
     d.add_argument("dir")
     d.add_argument("--no-png", action="store_true")
+    z = sub.add_parser("zbmk", help="draw charts from a zbmk JSON report")
+    z.add_argument("report", help="path to a zbmk JSON report (format_version 1-5)")
+    z.add_argument("dir", nargs="?", default=".",
+                   help="output directory (default: the current directory)")
+    z.add_argument("--ours", metavar="NAME",
+                   help="runtime drawn in the brand accent (default: the first with an ok case)")
+    z.add_argument("--no-png", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "png":
         out = a.png or os.path.splitext(a.svg)[0] + ".png"
@@ -81,6 +90,20 @@ def main(argv=None):
     if a.cmd == "demo":
         os.makedirs(a.dir, exist_ok=True)
         for name, chart in demo_charts().items():
+            svg = chart.save(os.path.join(a.dir, name + ".svg"))
+            if not a.no_png and png_converter():
+                save_png(svg, os.path.join(a.dir, name + ".png"))
+            print("wrote", svg)
+        return 0
+    if a.cmd == "zbmk":
+        try:
+            report = load_report(a.report)
+            charts = charts_from_report(report, ours=a.ours)
+        except ZbmkError as exc:
+            print(f"pyrlyn-charts zbmk: {exc}", file=sys.stderr)
+            return 1
+        os.makedirs(a.dir, exist_ok=True)
+        for name, chart in charts.items():
             svg = chart.save(os.path.join(a.dir, name + ".svg"))
             if not a.no_png and png_converter():
                 save_png(svg, os.path.join(a.dir, name + ".png"))

@@ -9,7 +9,8 @@ checked with `git diff`. PNG export uses whatever renderer is installed (Chrome/
 `rsvg-convert`, `resvg` or `cairosvg`).
 
 Used by the benchmark reports of [zgc](https://github.com/pyrlyn/zgc),
-[zhttpd](https://github.com/pyrlyn/zhttpd) and [zjit](https://github.com/pyrlyn/zjit).
+[zhttpd](https://github.com/pyrlyn/zhttpd) and [zjit](https://github.com/pyrlyn/zjit), and to draw
+charts from a [zbmk](https://github.com/pyrlyn/zbmk) JSON report.
 
 ![Horizontal bar panels](docs/demo-bars.svg)
 ![Column panels](docs/demo-columns.svg)
@@ -56,6 +57,7 @@ Command line:
 pyrlyn-charts png chart.svg chart.png --scale 2   # SVG -> transparent PNG
 pyrlyn-charts tokens                              # palette, fonts and spacing as JSON
 pyrlyn-charts demo out/                           # one sample chart per panel type
+pyrlyn-charts zbmk report.json out/ --ours kwa    # charts from a zbmk JSON report
 ```
 
 ## Building blocks
@@ -71,6 +73,7 @@ pyrlyn-charts demo out/                           # one sample chart per panel t
 | Ratio badges | `badges=True` (default) puts the ratio to the baseline next to every bar or column of ours. |
 | `tokens()`, `COLORS`, `MONO`, `SANS`, ... | Theme tokens. |
 | `fmt_value`, `fmt_ratio`, `fmt_tick`, `time_unit`, `nice_ticks` | Number formatting. |
+| `load_report`, `charts_from_report` | Read a [zbmk](https://github.com/pyrlyn/zbmk) JSON report and build charts. |
 
 ### Axis handling
 
@@ -84,6 +87,49 @@ Labels never overlap:
   k-th one instead (`layout_categories`).
 - Long group labels of horizontal bar panels wrap onto up to three lines and the card grows to fit
   (`wrap_label`).
+
+## zbmk reports
+
+[zbmk](https://github.com/pyrlyn/zbmk) is a benchmark framework that writes an HTML report for
+people and a JSON report for agents (`zbmk run SUITE -o DIR --format json`, or `--quiet` when
+only the paths are needed). This package reads that JSON and draws the charts. zbmk does not
+write CSV.
+
+```sh
+zbmk run suites/mobile.toml --format json --quiet
+pyrlyn-charts zbmk zbmk-out/mobile-<unix-ms>.json charts/ --ours kwa
+```
+
+```python
+from pyrlyn_charts.zbmk import load_report, charts_from_report
+
+report = load_report("zbmk-out/mobile.json")
+charts = charts_from_report(report, ours="kwa")   # kwa in accent, other runtimes in gray
+charts["mobile"].save("mobile.svg")
+```
+
+`--ours` is the runtime drawn in the brand accent. When it is omitted, the first runtime that has
+an `ok` case is used. Every other runtime that has a successful case of the same kind is a
+baseline (gray; a third and further baseline is outlined, because the palette has two colours).
+Runtimes with no successful case are left off the chart and listed in the footnote.
+
+The command writes one SVG per benchmark kind that has at least one `ok` case:
+
+| Kind | File name | Panels |
+| --- | --- | --- |
+| `invoke` (the default) | `{suite}.svg`, or `{suite}-invoke.svg` when the report mixes kinds | Mobile profile: cold start, peak RSS, median wall, binary size (and TTFB when present). Server profile: throughput, median and p95 wall, peak RSS, cold start, CPU use (and TTFB when present). |
+| `http_load` | `{suite}-http-load.svg` | Requests/s, request duration, TTFB and peak RSS by concurrency level, plus cold TTFB. |
+| `n2n` | `{suite}-n2n.svg` | Exchange time (p50, p95, p99) and correctness. |
+
+The current zbmk schema is `format_version` 5 (`schema/zbmk-report.schema.json`). The loader also
+accepts versions 1-4 of the same document. The samples in `docs/sample/` of zbmk are still
+version 1 (`available`/`skipped` instead of `ok`/`unavailable`, no `kind` or TTFB / HTTP / n2n
+blocks); they load and chart as invoke cases. A footnote records the version when it is not 5.
+
+Limitations: only the JSON report is read (not the HTML view). Raw per-run arrays are not
+plotted, only the summaries, cold start, load levels and n2n block. There is no switch to
+disable a single panel; omit `--ours` or pick a different runtime to change which series is
+accented, and pass a report that already contains the cases you want.
 
 ## Design
 
@@ -99,6 +145,11 @@ Labels never overlap:
 ```sh
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+The zbmk tests use `tests/fixtures/zbmk-mobile.json` (the official sample from
+[zbmk](https://github.com/pyrlyn/zbmk) `docs/sample/mobile.json`, `format_version` 1) and
+`tests/fixtures/zbmk-v5-mixed.json` (a synthetic `format_version` 5 report with invoke, HTTP load
+and n2n cases).
 
 `tests/golden/` holds the demo charts; a change that alters the output on purpose regenerates them
 with `PYTHONPATH=src python3 -m pyrlyn_charts demo tests/golden --no-png` (copy them to `docs/` as
