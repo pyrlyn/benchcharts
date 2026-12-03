@@ -1,0 +1,603 @@
+{
+ "format_version": 5,
+ "suite": {
+  "name": "zhttpd-vs-nginx-new-conn",
+  "description": "zhttpd vs nginx, HTTP/1.1 static files, 64 connections, 1 worker pinned to CPU 0; converted from bench/zhttpd_vs_nginx.py results (oha), not written by zbmk run",
+  "profile": "server",
+  "path": "bench/zhttpd-vs-nginx.scenarios",
+  "sha256": "53e8b27915e98e6bbcd97842fd0c1ae662f0c7ed4d28cbc234183204bfcc7b87"
+ },
+ "started_unix_ms": 0,
+ "finished_unix_ms": 0,
+ "zbmk": {
+  "version": "converted",
+  "rustc": "",
+  "target": "aarch64-unknown-linux-gnu",
+  "profile": "release",
+  "rustflags": ""
+ },
+ "host": {
+  "os": "Linux",
+  "os_version": "Ubuntu 24.04.5 LTS",
+  "kernel": "6.8.0-151-generic",
+  "arch": "aarch64",
+  "cpu_brand": "Apple (Lima vz guest)",
+  "physical_cores": 8,
+  "logical_cores": 8,
+  "total_memory_bytes": 25147396096
+ },
+ "env": {
+  "oha": "oha 1.16.0",
+  "date": "Thu Dec  3 12:27:44 EET 2026"
+ },
+ "tools": [
+  {
+   "name": "oha",
+   "command": [
+    "oha",
+    "--version"
+   ],
+   "version": "oha 1.16.0"
+  }
+ ],
+ "runtimes": [
+  {
+   "name": "zhttpd",
+   "kind": "zhttpd",
+   "program": "zhttpd",
+   "path": null,
+   "status": "ok",
+   "note": null,
+   "version": "zhttpd/0.1.0",
+   "binary_sha256": "4019d7b9e255ee1dd00f1ab3b45c4b1c8a00caa4679b19b3fbd853f07c782bc5",
+   "binary_size_bytes": null
+  },
+  {
+   "name": "nginx",
+   "kind": "nginx",
+   "program": "nginx",
+   "path": null,
+   "status": "ok",
+   "note": null,
+   "version": "nginx/1.30.8",
+   "binary_sha256": "dcd4f0bd0edb62df7759e55fee83c5adcf49bd39162eaace50a8955a93360044",
+   "binary_size_bytes": null
+  }
+ ],
+ "cases": [
+  {
+   "benchmark": "1 KiB",
+   "runtime": "zhttpd",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "1 KiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "zhttpd"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/1k.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 522,
+      "requests": 20000,
+      "ok": 20000,
+      "failed": 0,
+      "rps": 38281.61567765688,
+      "latency_ns": {
+       "n": 20000,
+       "min": 848917,
+       "max": 16178923,
+       "mean": 1637352,
+       "stddev": 0.0,
+       "p50": 1540342,
+       "p95": 1958621,
+       "p99": 2069495
+      },
+      "request_duration_ns": {
+       "n": 20000,
+       "min": 848917,
+       "max": 16178923,
+       "mean": 1637352,
+       "stddev": 0.0,
+       "p50": 1540342,
+       "p95": 1958621,
+       "p99": 2069495
+      },
+      "ttfb_ns": {
+       "n": 20000,
+       "min": 848917,
+       "max": 16178923,
+       "mean": 1637352,
+       "stddev": 0.0,
+       "p50": 1540259,
+       "p95": 1958579,
+       "p99": 2069454
+      },
+      "peak_rss_bytes": 5283840
+     }
+    ]
+   }
+  },
+  {
+   "benchmark": "1 KiB",
+   "runtime": "nginx",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "1 KiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "nginx"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/1k.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 504,
+      "requests": 20000,
+      "ok": 20000,
+      "failed": 0,
+      "rps": 39718.58429778992,
+      "latency_ns": {
+       "n": 20000,
+       "min": 672087,
+       "max": 7955462,
+       "mean": 1583326,
+       "stddev": 0.0,
+       "p50": 1534961,
+       "p95": 1830879,
+       "p99": 2025796
+      },
+      "request_duration_ns": {
+       "n": 20000,
+       "min": 672087,
+       "max": 7955462,
+       "mean": 1583326,
+       "stddev": 0.0,
+       "p50": 1534961,
+       "p95": 1830879,
+       "p99": 2025796
+      },
+      "ttfb_ns": {
+       "n": 20000,
+       "min": 672087,
+       "max": 7955462,
+       "mean": 1583326,
+       "stddev": 0.0,
+       "p50": 1534878,
+       "p95": 1830837,
+       "p99": 2025671
+      },
+      "peak_rss_bytes": 19435520
+     }
+    ]
+   }
+  },
+  {
+   "benchmark": "100 KiB",
+   "runtime": "zhttpd",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "100 KiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "zhttpd"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/100k.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 406,
+      "requests": 10000,
+      "ok": 10000,
+      "failed": 0,
+      "rps": 24606.15214482392,
+      "latency_ns": {
+       "n": 10000,
+       "min": 579295,
+       "max": 12323733,
+       "mean": 2561178,
+       "stddev": 0.0,
+       "p50": 2429347,
+       "p95": 3342712,
+       "p99": 4290921
+      },
+      "request_duration_ns": {
+       "n": 10000,
+       "min": 579295,
+       "max": 12323733,
+       "mean": 2561178,
+       "stddev": 0.0,
+       "p50": 2429347,
+       "p95": 3342712,
+       "p99": 4290921
+      },
+      "ttfb_ns": {
+       "n": 10000,
+       "min": 579295,
+       "max": 12323733,
+       "mean": 2561178,
+       "stddev": 0.0,
+       "p50": 2378846,
+       "p95": 3132586,
+       "p99": 3755045
+      },
+      "peak_rss_bytes": 5287936
+     }
+    ]
+   }
+  },
+  {
+   "benchmark": "100 KiB",
+   "runtime": "nginx",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "100 KiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "nginx"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/100k.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 408,
+      "requests": 10000,
+      "ok": 10000,
+      "failed": 0,
+      "rps": 24520.630320751497,
+      "latency_ns": {
+       "n": 10000,
+       "min": 624170,
+       "max": 11595064,
+       "mean": 2568363,
+       "stddev": 0.0,
+       "p50": 2532347,
+       "p95": 3063173,
+       "p99": 3325269
+      },
+      "request_duration_ns": {
+       "n": 10000,
+       "min": 624170,
+       "max": 11595064,
+       "mean": 2568363,
+       "stddev": 0.0,
+       "p50": 2532347,
+       "p95": 3063173,
+       "p99": 3325269
+      },
+      "ttfb_ns": {
+       "n": 10000,
+       "min": 624170,
+       "max": 11595064,
+       "mean": 2568363,
+       "stddev": 0.0,
+       "p50": 2484805,
+       "p95": 3008423,
+       "p99": 3266477
+      },
+      "peak_rss_bytes": 19435520
+     }
+    ]
+   }
+  },
+  {
+   "benchmark": "1 MiB",
+   "runtime": "zhttpd",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "1 MiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "zhttpd"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/1m.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 507,
+      "requests": 4000,
+      "ok": 4000,
+      "failed": 0,
+      "rps": 7889.929845248869,
+      "latency_ns": {
+       "n": 4000,
+       "min": 1183207,
+       "max": 19601609,
+       "mean": 7949215,
+       "stddev": 0.0,
+       "p50": 7733801,
+       "p95": 9484929,
+       "p99": 11431848
+      },
+      "request_duration_ns": {
+       "n": 4000,
+       "min": 1183207,
+       "max": 19601609,
+       "mean": 7949215,
+       "stddev": 0.0,
+       "p50": 7733801,
+       "p95": 9484929,
+       "p99": 11431848
+      },
+      "ttfb_ns": {
+       "n": 4000,
+       "min": 1183207,
+       "max": 19601609,
+       "mean": 7949215,
+       "stddev": 0.0,
+       "p50": 7401343,
+       "p95": 9137012,
+       "p99": 11149181
+      },
+      "peak_rss_bytes": 5287936
+     }
+    ]
+   }
+  },
+  {
+   "benchmark": "1 MiB",
+   "runtime": "nginx",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "1 MiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "nginx"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/1m.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 533,
+      "requests": 4000,
+      "ok": 4000,
+      "failed": 0,
+      "rps": 7510.225425386772,
+      "latency_ns": {
+       "n": 4000,
+       "min": 3801235,
+       "max": 16060791,
+       "mean": 8396039,
+       "stddev": 0.0,
+       "p50": 8076354,
+       "p95": 10457934,
+       "p99": 11790412
+      },
+      "request_duration_ns": {
+       "n": 4000,
+       "min": 3801235,
+       "max": 16060791,
+       "mean": 8396039,
+       "stddev": 0.0,
+       "p50": 8076354,
+       "p95": 10457934,
+       "p99": 11790412
+      },
+      "ttfb_ns": {
+       "n": 4000,
+       "min": 3801235,
+       "max": 16060791,
+       "mean": 8396039,
+       "stddev": 0.0,
+       "p50": 7644511,
+       "p95": 10117015,
+       "p99": 11526663
+      },
+      "peak_rss_bytes": 19435520
+     }
+    ]
+   }
+  },
+  {
+   "benchmark": "10 MiB",
+   "runtime": "zhttpd",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "10 MiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "zhttpd"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/10m.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 1176,
+      "requests": 1000,
+      "ok": 1000,
+      "failed": 0,
+      "rps": 850.2338958587918,
+      "latency_ns": {
+       "n": 1000,
+       "min": 55100675,
+       "max": 81332157,
+       "mean": 73198021,
+       "stddev": 0.0,
+       "p50": 72316703,
+       "p95": 79585657,
+       "p99": 80291574
+      },
+      "request_duration_ns": {
+       "n": 1000,
+       "min": 55100675,
+       "max": 81332157,
+       "mean": 73198021,
+       "stddev": 0.0,
+       "p50": 72316703,
+       "p95": 79585657,
+       "p99": 80291574
+      },
+      "ttfb_ns": {
+       "n": 1000,
+       "min": 55100675,
+       "max": 81332157,
+       "mean": 73198021,
+       "stddev": 0.0,
+       "p50": 15199415,
+       "p95": 27423205,
+       "p99": 29393955
+      },
+      "peak_rss_bytes": 6578176
+     }
+    ]
+   }
+  },
+  {
+   "benchmark": "10 MiB",
+   "runtime": "nginx",
+   "kind": "http_load",
+   "status": "ok",
+   "note": "10 MiB static file, new connection per request; median of 3 runs",
+   "command": [
+    "nginx"
+   ],
+   "module": null,
+   "module_sha256": null,
+   "settings": {
+    "warmups": 1,
+    "runs": 3,
+    "timeout_ms": 30000,
+    "sample_interval_ms": 50
+   },
+   "cold_start": null,
+   "metrics": null,
+   "runs": [],
+   "load": {
+    "url": "http://127.0.0.1:48080/static/10m.bin",
+    "cold_ttfb_ns": null,
+    "levels": [
+     {
+      "concurrency": 64,
+      "duration_ms": 1086,
+      "requests": 1000,
+      "ok": 1000,
+      "failed": 0,
+      "rps": 921.158986171388,
+      "latency_ns": {
+       "n": 1000,
+       "min": 9009592,
+       "max": 86949236,
+       "mean": 68056390,
+       "stddev": 0.0,
+       "p50": 68092047,
+       "p95": 79324135,
+       "p99": 84205457
+      },
+      "request_duration_ns": {
+       "n": 1000,
+       "min": 9009592,
+       "max": 86949236,
+       "mean": 68056390,
+       "stddev": 0.0,
+       "p50": 68092047,
+       "p95": 79324135,
+       "p99": 84205457
+      },
+      "ttfb_ns": {
+       "n": 1000,
+       "min": 9009592,
+       "max": 86949236,
+       "mean": 68056390,
+       "stddev": 0.0,
+       "p50": 13565417,
+       "p95": 22905480,
+       "p99": 27375668
+      },
+      "peak_rss_bytes": 20017152
+     }
+    ]
+   }
+  }
+ ],
+ "totals": {
+  "ok": 8,
+  "failed": 0,
+  "pending": 0,
+  "unavailable": 0
+ }
+}
