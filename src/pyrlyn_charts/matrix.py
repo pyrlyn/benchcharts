@@ -1,5 +1,5 @@
 """Matrix panel: results that vary along two axes (e.g. collector algorithm x build mode)."""
-from .fmt import fmt_value
+from .fmt import finite, fmt_value
 from .svg import card, card_head, mono_w, txt
 from .theme import COLORS, OURS, PAD, RULE, TEXT
 
@@ -15,6 +15,7 @@ class MatrixPanel:
 
     def __init__(self, title, note, rows, cols, cells, unit="", fmt=fmt_value, best="min", title_mono=True,
                  row_h=30):
+        cells = [[None if c is None else tuple(finite(v) for v in c) for c in row] for row in cells]
         self.title, self.note, self.rows, self.cols, self.cells = title, note, rows, cols, cells
         self.unit, self.fmt, self.best, self.title_mono, self.row_h = unit, fmt, best, title_mono, row_h
 
@@ -29,8 +30,8 @@ class MatrixPanel:
         card(out, x, y, w, h or self.height())
         card_head(out, x, y, self.title, self.note, self.title_mono)
         ix, iw = x + PAD, w - 2 * PAD
-        gutter = max(mono_w(r, fs) for r in self.rows) + 10
-        cw = (iw - gutter) / len(self.cols)
+        gutter = max([mono_w(r, fs) for r in self.rows] or [0]) + 10
+        cw = (iw - gutter) / max(len(self.cols), 1)
         paired = any(c is not None and len(c) > 1 for r in self.cells for c in r)
         sep = "/" if paired else ""
         vals = [v for r in self.cells for c in r if c for v in c if v is not None]

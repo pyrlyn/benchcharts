@@ -64,4 +64,8 @@ def save_png(svg_path, png_path, scale=2):
     else:
         print(f"warning: no SVG->PNG converter found (Chrome, Chromium, rsvg-convert, resvg, cairosvg); "
               f"skipped {png_path}", file=sys.stderr)
+    if conv and not os.path.isfile(png_path):
+        # e.g. Chrome exits 0 without writing when the output directory does not exist.
+        print(f"error: {conv} did not write {png_path}", file=sys.stderr)
+        return None
     return conv

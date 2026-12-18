@@ -57,6 +57,13 @@ def demo_charts():
     return {"demo-bars": bars, "demo-columns": cols}
 
 
+def _positive_int(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"scale must be a positive integer, got {text}")
+    return value
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="pyrlyn-charts", description="Pyrlyn benchmark chart tools.")
     ap.add_argument("--version", action="version", version=f"pyrlyn-charts {__version__}")
@@ -64,7 +71,7 @@ def main(argv=None):
     p = sub.add_parser("png", help="render an SVG chart to a transparent PNG")
     p.add_argument("svg")
     p.add_argument("png", nargs="?")
-    p.add_argument("--scale", type=int, default=2)
+    p.add_argument("--scale", type=_positive_int, default=2)
     sub.add_parser("tokens", help="print the theme tokens as JSON")
     d = sub.add_parser("demo", help="write one sample chart per panel type (SVG, and PNG if possible)")
     d.add_argument("dir")
@@ -79,7 +86,15 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "png":
         out = a.png or os.path.splitext(a.svg)[0] + ".png"
-        conv = save_png(a.svg, out, a.scale)
+        try:
+            conv = save_png(a.svg, out, a.scale)
+        except (OSError, AttributeError, ValueError) as exc:
+            # Missing or unreadable input, or a file that is not an SVG with a pixel size.
+            reason = exc
+            if isinstance(exc, AttributeError):
+                reason = "no width/height found; not an SVG chart?"
+            print(f"pyrlyn-charts png: cannot render {a.svg}: {reason}", file=sys.stderr)
+            return 1
         if conv:
             print(f"wrote {out} ({conv})")
         return 0 if conv else 1
@@ -88,7 +103,11 @@ def main(argv=None):
         print()
         return 0
     if a.cmd == "demo":
-        os.makedirs(a.dir, exist_ok=True)
+        try:
+            os.makedirs(a.dir, exist_ok=True)
+        except OSError as exc:
+            print(f"pyrlyn-charts demo: cannot create {a.dir}: {exc}", file=sys.stderr)
+            return 1
         for name, chart in demo_charts().items():
             svg = chart.save(os.path.join(a.dir, name + ".svg"))
             if not a.no_png and png_converter():
@@ -102,7 +121,11 @@ def main(argv=None):
         except ZbmkError as exc:
             print(f"pyrlyn-charts zbmk: {exc}", file=sys.stderr)
             return 1
-        os.makedirs(a.dir, exist_ok=True)
+        try:
+            os.makedirs(a.dir, exist_ok=True)
+        except OSError as exc:
+            print(f"pyrlyn-charts zbmk: cannot create {a.dir}: {exc}", file=sys.stderr)
+            return 1
         for name, chart in charts.items():
             svg = chart.save(os.path.join(a.dir, name + ".svg"))
             if not a.no_png and png_converter():
