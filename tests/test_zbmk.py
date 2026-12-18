@@ -63,6 +63,12 @@ class LoadMobileSampleTest(unittest.TestCase):
         self.assertEqual(raw["runtimes"][1]["status"], "skipped")
         self.assertNotIn("kind", raw["cases"][0])
 
+    def test_loads_json_string(self):
+        """A whole report passed as text is longer than any file name; it must not be stat()ed."""
+        with open(MOBILE, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertEqual(load_report(text), self.report)
+
     def test_default_ours_is_first_successful_runtime(self):
         self.assertEqual(resolve_ours(self.report), "wasmtime")
 
