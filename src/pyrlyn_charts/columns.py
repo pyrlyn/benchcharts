@@ -6,7 +6,7 @@ and the card grows to fit. Every bar carries its value; with `badges=True` each 
 ratio badge per series of ours, relative to the first baseline series in that category.
 """
 from .axis import fit_ticks_vertical, layout_categories
-from .fmt import fmt_ratio, fmt_tick, fmt_value
+from .fmt import finite, fmt_ratio, fmt_tick, fmt_value
 from .svg import card, card_head, mono_w, txt
 from .theme import BASE, COLORS, OURS, PAD, RULE, RX, TEXT
 
@@ -18,7 +18,8 @@ class Series:
     the same project (e.g. a debug or validating build) drawn as a pale outlined column."""
 
     def __init__(self, name, values, role=OURS, style="solid"):
-        self.name, self.values, self.role, self.style = name, list(values), role, style
+        self.name, self.values = name, [finite(v) for v in values]
+        self.role, self.style = role, style
 
 
 class ColumnPanel:
@@ -120,8 +121,8 @@ class ColumnPanel:
             out.append(txt(round(px0 - 10, 1), gy + 3.8, fmt_tick(t, tmax), 10.5, anchor="end"))
 
         n_cat, n_ser = len(self.categories), len(self.series)
-        slot = pw / n_cat
-        bar_w = min(slot * self.GROUP_FILL / n_ser - 4, self.max_bar_w)
+        slot = pw / n_cat if n_cat else pw
+        bar_w = min(slot * self.GROUP_FILL / max(n_ser, 1) - 4, self.max_bar_w)
         pitch = bar_w + 4
         group_w = pitch * n_ser - 4
         vfs = self._value_size(pitch)

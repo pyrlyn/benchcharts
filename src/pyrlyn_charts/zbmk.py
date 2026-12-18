@@ -105,6 +105,9 @@ def load_report(source):
     suite = report["suite"]
     if not isinstance(suite, dict):
         raise ZbmkError("zbmk report field 'suite' must be an object")
+    if not isinstance(suite.get("name"), str):
+        raise ZbmkError(
+            f"zbmk report field 'suite.name' must be a string, got {suite.get('name')!r}")
     missing_suite = [key for key in REQUIRED_SUITE_KEYS if key not in suite]
     if missing_suite:
         raise ZbmkError("zbmk report suite is missing required keys: " + ", ".join(missing_suite))
@@ -209,7 +212,7 @@ def _read_source(source):
     if path.is_file() or str(source).endswith(".json") or path.exists():
         try:
             text = path.read_text(encoding="utf-8")
-        except OSError as exc:
+        except (OSError, UnicodeDecodeError) as exc:
             raise ZbmkError(f"cannot read {path}: {exc}") from exc
         try:
             return json.loads(text)

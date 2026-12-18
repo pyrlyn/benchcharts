@@ -1,6 +1,6 @@
 """Horizontal bar panels: grouped bars, paired (range) bars, min-max rails and ratio badges."""
 from .axis import fit_ticks, wrap_label
-from .fmt import fmt_ratio, fmt_tick, fmt_value
+from .fmt import finite, fmt_ratio, fmt_tick, fmt_value
 from .svg import card, card_head, mono_w, txt
 from .theme import BASE, COLORS, OURS, PAD, RULE, RX, TEXT
 
@@ -13,8 +13,10 @@ class Bar:
     label reads "value / inner"."""
 
     def __init__(self, value, role=OURS, style="solid", name=None, lo=None, hi=None, paired=False, inner=None):
-        self.value, self.role, self.style, self.name, self.lo, self.hi = value, role, style, name, lo, hi
-        self.paired, self.inner = paired, inner
+        # NaN / infinite measurements are drawn as 'n/a' instead of breaking the axis.
+        self.value, self.lo, self.hi = finite(value), finite(lo), finite(hi)
+        self.inner = finite(inner)
+        self.role, self.style, self.name, self.paired = role, style, name, paired
 
     def label(self, fmt, sep=" / "):
         if self.paired:
