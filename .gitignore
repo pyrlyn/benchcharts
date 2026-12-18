@@ -6,3 +6,5 @@ __pycache__/
 /site/
 .venv/
 .pytest_cache/
+.obsidian/workspace*.json
+.obsidian/cache

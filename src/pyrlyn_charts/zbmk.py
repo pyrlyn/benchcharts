@@ -206,7 +206,12 @@ def _read_source(source):
         except json.JSONDecodeError as exc:
             raise ZbmkError(f"invalid JSON: {exc}") from exc
     path = Path(source)
-    if path.is_file() or str(source).endswith(".json") or path.exists():
+    try:
+        is_path = path.is_file() or str(source).endswith(".json") or path.exists()
+    except OSError:
+        # A JSON document is not a usable file name ("File name too long" before Python 3.13).
+        is_path = False
+    if is_path:
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as exc:

@@ -121,9 +121,11 @@ class ColumnPanel:
 
         n_cat, n_ser = len(self.categories), len(self.series)
         slot = pw / n_cat
-        bar_w = min(slot * self.GROUP_FILL / n_ser - 4, self.max_bar_w)
-        pitch = bar_w + 4
-        group_w = pitch * n_ser - 4
+        per = slot * self.GROUP_FILL / n_ser                # px per column, gap included
+        gap = 4 if per >= 5 else per / 2                    # crowded axis: never a negative width
+        bar_w = min(per - gap, self.max_bar_w)
+        pitch = bar_w + gap
+        group_w = pitch * n_ser - gap
         vfs = self._value_size(pitch)
         label_y = bottom + 18
         for ci, cat in enumerate(self.categories):
@@ -140,7 +142,8 @@ class ColumnPanel:
                 bh = max(self.plot_h * v / tmax, 2)
                 rx = min(RX, bar_w / 2)
                 if s.style == "outline":
-                    out.append(f'<rect x="{bx + 0.75:.2f}" y="{bottom - bh + 0.75:.2f}" width="{bar_w - 1.5:.1f}" '
+                    out.append(f'<rect x="{bx + 0.75:.2f}" y="{bottom - bh + 0.75:.2f}" '
+                               f'width="{max(bar_w - 1.5, 0.5):.1f}" '
                                f'height="{max(bh - 1.5, 0.5):.1f}" rx="{rx}" fill="{col}" fill-opacity="0.16" '
                                f'stroke="{col}" stroke-width="1.5"/>')
                 else:
