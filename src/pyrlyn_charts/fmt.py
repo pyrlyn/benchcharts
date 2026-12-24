@@ -39,7 +39,8 @@ def fmt_tick(v, tick_max):
         return f"{v / 1e6:g}M"
     if tick_max >= 1e4:
         return f"{v / 1e3:g}k"
-    if abs(v - round(v)) < 1e-9:
+    # Relative test: an absolute one printed every tick of a tiny axis (2.5e-13, 5e-13, ...) as "0".
+    if abs(v - round(v)) <= 1e-9 * abs(v):
         return f"{v:,.0f}"
     return f"{v:g}"
 
