@@ -1,11 +1,11 @@
+# Called by ci.yml after the Linux tests, on pull requests and pushes to main.
 name: SonarCloud
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
+    secrets:
+      SONAR_TOKEN:
+        required: false # empty for forks, where the analysis is skipped
   workflow_dispatch:
 
 permissions:
@@ -26,12 +26,32 @@ jobs:
       !github.event.pull_request.draft))
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
+      pull-requests: read # find the pull request of a manual run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+      # A manual run has no pull request event, so the scanner is told which one it analyses.
+      - name: Find the pull request of a manual run
+        id: pull
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open \
+            -f head="$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" \
+            --jq '.[0] // empty | "-Dsonar.pullrequest.key=\(.number) -Dsonar.pullrequest.branch=\(.head.ref) -Dsonar.pullrequest.base=\(.base.ref)"')
+          echo "args=$args" >> "$GITHUB_OUTPUT"
       - name: SonarCloud scan
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        with:
+          args: ${{ steps.pull.outputs.args }}
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
