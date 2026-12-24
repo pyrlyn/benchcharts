@@ -3,11 +3,20 @@
 Plain SVG presentation attributes only (no `<style>`, no web fonts, no scripts), so every renderer
 (browsers, GitHub, rsvg, resvg) draws the same picture.
 """
+import re
+
 from .theme import CHAR, PAD, RULE, SANS, SANS_CHAR, TEXT
 
 
+_INVALID_XML = re.compile(
+    "[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]")
+
+
 def esc(s):
-    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    """Escape text for XML, dropping characters that XML 1.0 cannot contain (control
+    characters other than tab, LF and CR, and lone surrogates)."""
+    s = _INVALID_XML.sub("", str(s))
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
 def mono_w(s, size):

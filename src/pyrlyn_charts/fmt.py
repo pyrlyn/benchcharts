@@ -52,12 +52,35 @@ def time_unit(values_ms):
     return "ms", 1.0
 
 
+def finite(v):
+    """`v` as a float, or None when it is missing, not a number, NaN or infinite.
+
+    Panels draw None as 'n/a', so a NaN or infinite measurement never reaches the SVG
+    geometry (where it would crash the axis or write invalid 'nan'/'inf' attributes)."""
+    if v is None:
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return f if math.isfinite(f) else None
+
+
 def nice_ticks(vmax, target=4):
     """Round ticks 0..tick_max with step 1/2/2.5/5 x 10^k, about `target` intervals."""
-    if not vmax or vmax <= 0:
+    if vmax is None or not math.isfinite(vmax) or vmax <= 0:
         return [0, 1]
     raw = vmax / target
+    if raw <= 0:                                        # subnormal: vmax / target underflowed
+        return [0, vmax]
     mag = 10 ** math.floor(math.log10(raw))
-    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
+    step = next((m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw), 10 * mag)
+    if step <= 0:
+        return [0, vmax]
     n = math.ceil(vmax / step - 1e-9)
-    return [round(i * step, 10) for i in range(n + 1)]
+    # Keep enough decimals for tiny steps: rounding to 10 decimals turned them all into 0.
+    digits = max(10, 2 - math.floor(math.log10(step)))
+    ticks = [round(i * step, digits) for i in range(n + 1)]
+    if ticks[-1] <= 0:
+        ticks[-1] = vmax
+    return ticks
