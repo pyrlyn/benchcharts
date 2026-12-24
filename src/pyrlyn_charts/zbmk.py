@@ -105,12 +105,12 @@ def load_report(source):
     suite = report["suite"]
     if not isinstance(suite, dict):
         raise ZbmkError("zbmk report field 'suite' must be an object")
-    if not isinstance(suite.get("name"), str):
-        raise ZbmkError(
-            f"zbmk report field 'suite.name' must be a string, got {suite.get('name')!r}")
     missing_suite = [key for key in REQUIRED_SUITE_KEYS if key not in suite]
     if missing_suite:
         raise ZbmkError("zbmk report suite is missing required keys: " + ", ".join(missing_suite))
+    if not isinstance(suite["name"], str):
+        raise ZbmkError(
+            f"zbmk report field 'suite.name' must be a string, got {suite['name']!r}")
     if not isinstance(report["runtimes"], list):
         raise ZbmkError("zbmk report field 'runtimes' must be an array")
     if not isinstance(report["cases"], list):
