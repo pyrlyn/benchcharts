@@ -196,5 +196,52 @@ class ZbmkInputTest(unittest.TestCase):
                 load_report(path)
 
 
+class FollowupReviewTest(unittest.TestCase):
+    """Regression tests for the follow-up review of 2026-12-24."""
+
+    def test_tiny_axis_tick_labels_stay_distinct(self):
+        from pyrlyn_charts import fmt_tick
+        for vmax in (1e-12, 5e-10, 3e-9):
+            ticks = nice_ticks(vmax)
+            labels = [fmt_tick(t, ticks[-1]) for t in ticks]
+            self.assertEqual(len(set(labels)), len(labels), (vmax, labels))
+        self.assertEqual(fmt_tick(3.0000000001, 5), "3")
+
+    def test_suite_missing_keys_are_all_listed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = ZbmkInputTest().mutated(tmp, lambda d: d.__setitem__("suite", {}))
+            with self.assertRaises(ZbmkError) as cm:
+                load_report(path)
+            self.assertIn("missing required keys: name, profile, path, sha256", str(cm.exception))
+
+    def converter_fails(self):
+        from pyrlyn_charts import png as png_mod
+        err = __import__("subprocess").CalledProcessError(1, ["rsvg-convert"])
+        return (mock.patch.object(png_mod, "png_converter", return_value="rsvg-convert"),
+                mock.patch.object(png_mod.subprocess, "run", side_effect=err))
+
+    def test_png_converter_error_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            svg = Chart("t", "s").add(Panel("p", "n", [Group(None, [Bar(1.0)])])).save(
+                os.path.join(tmp, "c.svg"))
+            conv, run = self.converter_fails()
+            with conv, run:
+                code, _, err = CliTest().run_cli(["png", svg])
+            self.assertEqual(code, 1)
+            self.assertIn("pyrlyn-charts png: cannot render", err)
+
+    def test_zbmk_and_demo_converter_error_is_reported(self):
+        from pyrlyn_charts import __main__ as cli
+        for argv in (["zbmk", MOBILE], ["demo"]):
+            with tempfile.TemporaryDirectory() as tmp:
+                conv, run = self.converter_fails()
+                with conv, run, mock.patch.object(cli, "png_converter", return_value="rsvg-convert"):
+                    code, out, err = CliTest().run_cli(argv[:1] + ([argv[1], tmp] if len(argv) > 1 else [tmp]))
+                self.assertEqual(code, 1, argv)
+                self.assertIn(f"pyrlyn-charts {argv[0]}: cannot render", err)
+                self.assertIn("wrote", out)
+                self.assertTrue(any(f.endswith(".svg") for f in os.listdir(tmp)))
+
+
 if __name__ == "__main__":
     unittest.main()
