@@ -121,8 +121,8 @@ def convert(results_dir, mode):
         "started_unix_ms": 0, "finished_unix_ms": 0,
         "zbmk": {"version": "converted", "rustc": "", "target": "aarch64-unknown-linux-gnu",
                  "profile": "release", "rustflags": ""},
-        "host": {"os": "Linux", "os_version": "Ubuntu 24.04.5 LTS", "kernel": env.get("host", "").split()[2:3] and
-                 env["host"].split()[2], "arch": "aarch64", "cpu_brand": "Apple (Lima vz guest)",
+        "host": {"os": "Linux", "os_version": "Ubuntu 24.04.5 LTS", "kernel": (env.get("host", "").split()[2:3] or
+                 [None])[0], "arch": "aarch64", "cpu_brand": "Apple (Lima vz guest)",
                  "physical_cores": int(env.get("cpus", 0)), "logical_cores": int(env.get("cpus", 0)),
                  "total_memory_bytes": int(env.get("memory_total_kib", 0)) * BYTES_PER_KIB},
         "env": {k: env[k] for k in ("oha", "date") if k in env},

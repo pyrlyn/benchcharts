@@ -75,6 +75,12 @@ class ConvertTest(unittest.TestCase):
         charts = charts_from_report(loaded, ours="zhttpd")
         self.assertEqual(list(charts), ["zhttpd-vs-nginx-ka"])
 
+    def test_kernel_is_a_string_or_null(self):
+        self.assertEqual(converter.convert(self.root, "ka")["host"]["kernel"], "6.8.0")
+        env = self.root / "env.txt"
+        env.write_text("".join(ln for ln in env.read_text().splitlines(True) if not ln.startswith("host: ")))
+        self.assertIsNone(converter.convert(self.root, "ka")["host"]["kernel"])
+
     def test_modes_split_scenarios(self):
         ka = converter.convert(self.root, "ka")
         new = converter.convert(self.root, "new-conn")

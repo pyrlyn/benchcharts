@@ -9,6 +9,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 
 from . import (BASE, KEY, OURS, Bar, Chart, ColumnPanel, Group, Header, MatrixPanel, Panel, Series,
@@ -64,6 +65,16 @@ def _positive_int(text):
     return value
 
 
+def _png_beside(svg, cmd):
+    """Write the PNG next to `svg`; on a converter error print it and return None."""
+    png = os.path.splitext(svg)[0] + ".png"
+    try:
+        return save_png(svg, png)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"pyrlyn-charts {cmd}: cannot render {png}: {exc}", file=sys.stderr)
+        return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="pyrlyn-charts", description="Pyrlyn benchmark chart tools.")
     ap.add_argument("--version", action="version", version=f"pyrlyn-charts {__version__}")
@@ -88,8 +99,9 @@ def main(argv=None):
         out = a.png or os.path.splitext(a.svg)[0] + ".png"
         try:
             conv = save_png(a.svg, out, a.scale)
-        except (OSError, AttributeError, ValueError) as exc:
-            # Missing or unreadable input, or a file that is not an SVG with a pixel size.
+        except (OSError, AttributeError, ValueError, subprocess.CalledProcessError) as exc:
+            # Missing or unreadable input, a file that is not an SVG with a pixel size, or a
+            # converter that exited with an error.
             reason = exc
             if isinstance(exc, AttributeError):
                 reason = "no width/height found; not an SVG chart?"
@@ -108,12 +120,13 @@ def main(argv=None):
         except OSError as exc:
             print(f"pyrlyn-charts demo: cannot create {a.dir}: {exc}", file=sys.stderr)
             return 1
+        failed = False
         for name, chart in demo_charts().items():
             svg = chart.save(os.path.join(a.dir, name + ".svg"))
-            if not a.no_png and png_converter():
-                save_png(svg, os.path.join(a.dir, name + ".png"))
             print("wrote", svg)
-        return 0
+            if not a.no_png and png_converter() and not _png_beside(svg, a.cmd):
+                failed = True
+        return 1 if failed else 0
     if a.cmd == "zbmk":
         try:
             report = load_report(a.report)
@@ -126,12 +139,13 @@ def main(argv=None):
         except OSError as exc:
             print(f"pyrlyn-charts zbmk: cannot create {a.dir}: {exc}", file=sys.stderr)
             return 1
+        failed = False
         for name, chart in charts.items():
             svg = chart.save(os.path.join(a.dir, name + ".svg"))
-            if not a.no_png and png_converter():
-                save_png(svg, os.path.join(a.dir, name + ".png"))
             print("wrote", svg)
-        return 0
+            if not a.no_png and png_converter() and not _png_beside(svg, a.cmd):
+                failed = True
+        return 1 if failed else 0
     ap.print_help()
     return 2
 

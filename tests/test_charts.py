@@ -55,6 +55,18 @@ class ChartTest(unittest.TestCase):
             ET.fromstring(svg)
         self.assertIn('transform="rotate(-35', Chart("t", "s", columns=1).add(long_).svg())
 
+    def test_crowded_columns_keep_a_positive_width(self):
+        cats = [f"c{i}" for i in range(60)]
+        panel = ColumnPanel("t", "n", cats, [Series("ours", list(range(1, 61))),
+                                             Series("checked", list(range(1, 61)), style="outline"),
+                                             Series("base", list(range(1, 61)), role=BASE)], ordered=True)
+        root = ET.fromstring(Chart("t", "s").add(panel).svg())
+        rects = root.findall("{http://www.w3.org/2000/svg}rect")
+        self.assertGreater(len(rects), 180)
+        for rect in rects:
+            self.assertGreater(float(rect.get("width")), 0)
+            self.assertGreater(float(rect.get("height")), 0)
+
     def test_cli(self):
         buf = io.StringIO()
         with redirect_stdout(buf):
