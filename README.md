@@ -1,3 +1,6 @@
+> [!WARNING]
+> **In development.** This project has no stable release yet.
+
 # pyrlyn-charts
 
 Benchmark charts in the Pyrlyn style, with the Python standard library only.
