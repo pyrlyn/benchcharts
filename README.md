@@ -1,11 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo.svg" alt="benchcharts logo" width="96" height="96">
-  </picture>
-</p>
-
-# pyrlyn-charts
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> pyrlyn-charts</h1>
 
 Benchmark charts in the Pyrlyn style, with the Python standard library only.
 
