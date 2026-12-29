@@ -34,3 +34,7 @@ This page is the map of the vault.
 - [README](../README.md): the package reference (install, building blocks, design, releasing).
 - [CHANGELOG](../CHANGELOG.md)
 - [AGENTS](../AGENTS.md): repository rules, including the documentation rule.
+
+## Review notes
+
+- [[2026-12-27-review-notes]]: findings of the Dec 27 review that are not bugs
