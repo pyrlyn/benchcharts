@@ -15,25 +15,22 @@ Used by the benchmark reports of [zgc](https://github.com/pyrlyn/zgc),
 [zhttpd](https://github.com/pyrlyn/zhttpd) and [zjit](https://github.com/pyrlyn/zjit), and to draw
 charts from a [zbmk](https://github.com/pyrlyn/zbmk) JSON report.
 
-![Horizontal bar panels](docs/demo-bars.svg)
-![Column panels](docs/demo-columns.svg)
-
 ## Install
 
-The package is not on PyPI. Install a tagged version straight from this repository:
+Install the current development package directly from [GitHub](https://github.com/pyrlyn/benchcharts)
+in a Python environment:
 
 ```sh
-python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchcharts@v0.1.0"
+python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchcharts@main"
 ```
 
-or from the package index published on GitHub Pages from the
-[releases](https://github.com/pyrlyn/benchcharts/releases):
+Requires Python 3.9 or newer. This follows the moving `main` branch; replace `main`
+with a reviewed commit SHA to pin a particular revision. No tag, GitHub Release,
+PyPI distribution or GitHub Pages package index is published yet. For development
+from a clone, see [Development](#development).
 
-```sh
-python3 -m pip install --extra-index-url https://pyrlyn.github.io/benchcharts/simple pyrlyn-charts==0.1.0
-```
-
-Requires Python 3.9 or newer and nothing else.
+![Horizontal bar panels](docs/demo-bars.svg)
+![Column panels](docs/demo-columns.svg)
 
 ## Usage
 

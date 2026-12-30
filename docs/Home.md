@@ -12,6 +12,7 @@ This page is the map of the vault.
 
 ## Start here
 
+- [[Status]]: availability and current installation path.
 - [[Overview]]: what the package is, who uses it and what state it is in.
 - [[Usage]]: installing it, the Python API, the command line and zbmk reports.
 
