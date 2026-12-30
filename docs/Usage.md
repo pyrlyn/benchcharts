@@ -9,21 +9,15 @@ tags:
 
 ## Install
 
-The package is not on PyPI. The README gives two ways to install a tagged version: from the
-repository,
+The development package is available directly from [GitHub](https://github.com/pyrlyn/benchcharts):
 
 ```sh
-python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchcharts@v0.1.0"
+python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchcharts@main"
 ```
 
-or from the package index on GitHub Pages, when it has been published (see [[Build#Releasing]]):
-
-```sh
-python3 -m pip install --extra-index-url https://pyrlyn.github.io/benchcharts/simple pyrlyn-charts==0.1.0
-```
-
-Both need a release tag to exist. From a checkout the package also runs without installing, with
-`PYTHONPATH=src`.
+This follows the moving `main` branch; pin a reviewed commit SHA for reproducibility. It requires
+Python 3.9 or newer. There is no release tag, published release, PyPI distribution or GitHub Pages package index yet.
+See [[Status]] and [[Build#Releasing]]. From a checkout, use `PYTHONPATH=src`.
 
 ## Python API
 
