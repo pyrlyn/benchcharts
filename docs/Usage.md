@@ -108,6 +108,9 @@ and characters other than letters, digits, `-`, `_` and `.` become `-`.
 | `http_load` | `{suite}-http-load.svg` | Throughput, request duration, TTFB and peak RSS per concurrency level, and cold TTFB when present. |
 | `n2n` | `{suite}-n2n.svg` | Exchange time p50, p95 and p99, and correctness. |
 
+Only the values of `ok` cases are drawn. A case with any other status gives `n/a`, even when it
+recorded a measurement before it failed, and so does a field that is missing from the report.
+
 The footnote carries the host line, the zbmk version, the `format_version`, the accent runtime,
 the runtimes that were not plotted and the failed cases.
 
@@ -126,4 +129,5 @@ is treated as `invoke`. When the version is not 5, the footnote says so.
 A report does not have to come from `zbmk run`.
 [scripts/zhttpd_results_to_zbmk.py](../scripts/zhttpd_results_to_zbmk.py) converts zhttpd
 benchmark results into a zbmk report, and [[docs/zhttpd-vs-nginx/README|zhttpd vs nginx]] shows
-the resulting charts and the commands used.
+the resulting charts and the commands used. When one of the two servers has no run of a scenario,
+the script stops and names the server and the scenario.

@@ -7,7 +7,7 @@ tags:
 
 # Review notes (Dec 27)
 
-Findings of the Dec 27 review. No bugs were found that need a code change.
+Findings of the Dec 27 review. The last three were fixed after it (issue #21).
 
 ## The package index reads one page of releases
 
@@ -22,6 +22,8 @@ A failed case that still recorded a measurement (for example `cold_start`) is dr
 column, while the footnote lists the same case as failed. Suggestion: draw `n/a` for every case
 whose status is not `ok`.
 
+Fixed: the values of a chart come from `ok` cases only.
+
 ## Throughput reads its field directly
 
 The server-profile throughput panel uses `float(c["metrics"]["throughput_per_s"])`, which raises
@@ -29,8 +31,12 @@ The server-profile throughput panel uses `float(c["metrics"]["throughput_per_s"]
 returns `None`. The schema requires the field, so this is about consistency and a clearer error
 on hand-made reports.
 
+Fixed: a missing `throughput_per_s` is drawn as `n/a`, like every other missing metric.
+
 ## The zhttpd converter assumes both servers ran every scenario
 
 `convert()` in `scripts/zhttpd_results_to_zbmk.py` takes `sel[0]` for each scenario and server, so
 a results directory where one server lacks a scenario stops with `IndexError`. Suggestion: name
 the missing scenario and server in the error.
+
+Fixed: the script stops with an error that names both.

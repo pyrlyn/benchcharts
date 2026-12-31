@@ -89,6 +89,30 @@ class ConvertTest(unittest.TestCase):
         self.assertIn("new connection", new["cases"][0]["note"])
         self.assertEqual(new["suite"]["name"], "zhttpd-vs-nginx-new-conn")
 
+    def drop_runs(self, scenario, server):
+        path = self.root / "results.json"
+        data = json.loads(path.read_text())
+        data["runs"] = [r for r in data["runs"] if (r["scenario"], r["server"]) != (scenario, server)]
+        path.write_text(json.dumps(data))
+
+    def test_missing_runs_name_the_server_and_the_scenario(self):
+        self.drop_runs("http-1k-ka-c64", "nginx")
+        with self.assertRaises(converter.MissingRunsError) as cm:
+            converter.convert(self.root, "ka")
+        self.assertIn("'nginx'", str(cm.exception))
+        self.assertIn("'http-1k-ka-c64'", str(cm.exception))
+        # The other mode does not need that scenario.
+        self.assertEqual(len(converter.convert(self.root, "new-conn")["cases"]), 2)
+
+    def test_command_line_reports_missing_runs_without_a_traceback(self):
+        self.drop_runs("http-1k-ka-c64", "zhttpd")
+        out = self.root / "out.json"
+        with self.assertRaises(SystemExit) as cm:
+            converter.main(["convert", str(self.root), str(out), "ka"])
+        self.assertIn("'zhttpd'", str(cm.exception.code))
+        self.assertIn("'http-1k-ka-c64'", str(cm.exception.code))
+        self.assertFalse(out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,10 @@ STATS = ("p50", "p95", "p99")
 MODES = ("ka", "new-conn")
 
 
+class MissingRunsError(ValueError):
+    """The results have no run of one server for a scenario that is part of the report."""
+
+
 def ns(seconds):
     return int(round(seconds * NS_PER_S))
 
@@ -95,6 +99,8 @@ def convert(results_dir, mode):
     for scenario in benches:
         for server in (OURS, BASELINE):
             sel = [r for r in runs if r["scenario"] == scenario and r["server"] == server]
+            if not sel:
+                raise MissingRunsError(f"results.json has no run of server {server!r} for scenario {scenario!r}")
             size = sel[0]["size"]
             how = "keep-alive" if sel[0]["keepalive"] else "new connection per request"
             cases.append({
@@ -135,7 +141,10 @@ def convert(results_dir, mode):
 def main(argv):
     if len(argv) != 4 or argv[3] not in MODES:
         sys.exit(__doc__)
-    report = convert(argv[1], argv[3])
+    try:
+        report = convert(argv[1], argv[3])
+    except MissingRunsError as exc:
+        sys.exit(f"error: {exc}")
     Path(argv[2]).write_text(json.dumps(report, indent=1) + "\n")
 
 
