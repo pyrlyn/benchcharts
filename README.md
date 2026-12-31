@@ -25,9 +25,9 @@ python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchchart
 ```
 
 Requires Python 3.9 or newer. This follows the moving `main` branch; replace `main`
-with a reviewed commit SHA to pin a particular revision. No tag, GitHub Release,
-PyPI distribution or GitHub Pages package index is published yet. For development
-from a clone, see [Development](#development).
+with a reviewed commit SHA to pin a particular revision. No tag, GitHub Release or
+PyPI distribution is published yet. For development from
+a clone, see [Development](#development).
 
 ![Horizontal bar panels](docs/demo-bars.svg)
 ![Column panels](docs/demo-columns.svg)
@@ -162,9 +162,13 @@ well). Consumers check their own charts for byte-identical output in their CI.
 3. The [Release workflow](.github/workflows/release.yml) builds the sdist and wheel and attaches
    them to a GitHub Release, using only `GITHUB_TOKEN`. GitHub Packages has no Python registry,
    so there is no PyPI-style upload.
-4. Optional package index: set Settings > Pages > Source to "GitHub Actions" and the repository
-   variable `PUBLISH_PAGES_INDEX` to `true`; the workflow then also publishes a PEP 503 index at
-   `https://pyrlyn.github.io/benchcharts/simple/` linking to the release files with their SHA-256.
+
+There is no package index. GitHub Pages of this repository holds the website, and a second deployment
+would replace it, so a release is installed from its wheel; `SHA256SUMS` on the release has the hash:
+
+```sh
+python3 -m pip install "https://github.com/pyrlyn/benchcharts/releases/download/v0.1.0/pyrlyn_charts-0.1.0-py3-none-any.whl#sha256=<hash>"
+```
 
 ## License
 

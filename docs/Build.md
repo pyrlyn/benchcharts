@@ -71,9 +71,8 @@ The steps are in the README; the workflow is
 3. The `release` job checks that the tag matches `__version__`, runs the unit tests, builds the
    sdist and wheel, writes `SHA256SUMS` and creates a GitHub Release with those files. It uses
    only the workflow's `GITHUB_TOKEN`.
-4. The `index` job runs only when the repository variable `PUBLISH_PAGES_INDEX` is `true`. It runs
-   [scripts/build_index.py](../scripts/build_index.py) to build a PEP 503 simple index from all
-   releases and deploys it to GitHub Pages. It can also be started by hand for an existing tag.
 
-The package is not uploaded to PyPI. See [[Modules#Scripts]] for the index builder and
-[[Usage#Install]] for how a release is installed.
+The package is not uploaded to PyPI, and there is no package index: GitHub Pages of this repository
+belongs to the website workflow, and a deployment from the release workflow would replace the site.
+A release is installed from the address of its wheel, as shown in the README; see also
+[[Usage#Install]].

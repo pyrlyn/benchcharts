@@ -16,7 +16,7 @@ python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchchart
 ```
 
 This follows the moving `main` branch; pin a reviewed commit SHA for reproducibility. It requires
-Python 3.9 or newer. There is no release tag, published release, PyPI distribution or GitHub Pages package index yet.
+Python 3.9 or newer. There is no release tag, published release or PyPI distribution yet.
 See [[Status]] and [[Build#Releasing]]. From a checkout, use `PYTHONPATH=src`.
 
 ## Python API

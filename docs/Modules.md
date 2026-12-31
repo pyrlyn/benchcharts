@@ -170,10 +170,6 @@ Depends on `bars`, `chart`, `columns`, `fmt` and `theme`.
 
 Standalone, standard library only, not part of the installed package.
 
-- [scripts/build_index.py](../scripts/build_index.py): builds a PEP 503 simple index from the
-  GitHub Releases of a repository (`--repo`, `--out`, default `site`). Every link points at the
-  release asset and carries its `#sha256=` fragment. Used by the release workflow; see
-  [[Build#Releasing]].
 - [scripts/zhttpd_results_to_zbmk.py](../scripts/zhttpd_results_to_zbmk.py): converts a result
   directory of the zhttpd benchmark script (`results.json`, `env.txt`, `raw/`) into a
   `format_version` 5 zbmk report with one `http_load` case per runtime and scenario. The third

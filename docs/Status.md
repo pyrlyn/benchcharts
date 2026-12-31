@@ -16,4 +16,4 @@ The development package is installable from [GitHub source](https://github.com/p
 python3 -m pip install "pyrlyn-charts @ git+https://github.com/pyrlyn/benchcharts@main"
 ```
 
-Use a reviewed commit SHA instead of `main` for a fixed revision. Python 3.9+ is required. No release tag, PyPI distribution or Pages package index is available. See [[Usage#Install]].
+Use a reviewed commit SHA instead of `main` for a fixed revision. Python 3.9+ is required. No release tag or PyPI distribution is available. See [[Usage#Install]].
