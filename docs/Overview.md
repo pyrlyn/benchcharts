@@ -53,8 +53,8 @@ from the chart scripts of zgc and zhttpd.
 - Everything described in this vault is implemented. The unit tests cover chart output, axis
   handling, number formatting, the zbmk loader, the zhttpd converter script and the command line;
   PNG export has no test.
-- The package is not on PyPI. It is distributed through GitHub Releases, with an optional package
-  index on GitHub Pages; see [[Build#Releasing]].
+- The package is not on PyPI. It is distributed through GitHub Releases; see
+  [[Build#Releasing]].
 
 > [!note]
 > Known limits of the zbmk charts, from the README: only the JSON report is read, raw per-run

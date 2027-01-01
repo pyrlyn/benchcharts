@@ -15,6 +15,9 @@ Findings of the Dec 27 review. The last three were fixed after it (issue #21).
 header. After 100 releases the older wheels and sdists drop out of the PEP 503 index without a
 message. Suggestion: follow `rel="next"` until the last page.
 
+No longer applies: the index job and the script were removed (issue #20), because a deployment of
+the index would have replaced the website.
+
 ## Values of failed cases are drawn
 
 `_find_case` and `_column_values` in `src/pyrlyn_charts/zbmk.py` do not look at a case's status.

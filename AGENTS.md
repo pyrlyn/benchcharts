@@ -20,7 +20,7 @@ installed. The tests run with `PYTHONPATH=src python3 -m unittest discover -s te
 | --- | --- |
 | `src/pyrlyn_charts/` | The package: chart, panels, axis handling, theme, PNG export, zbmk loader, CLI. |
 | `tests/` | `unittest` suites, zbmk fixtures and the golden demo SVGs. |
-| `scripts/` | Release index builder and the zhttpd result converter. |
+| `scripts/` | The zhttpd result converter. |
 | `docs/` | Documentation vault, demo charts and published benchmark charts. |
 
 ## Documentation
