@@ -6,6 +6,8 @@ __pycache__/
 /site/
 .venv/
 .pytest_cache/
+.coverage
+coverage.xml
 .obsidian/workspace*.json
 .obsidian/cache
 ci/cue/.deps/
