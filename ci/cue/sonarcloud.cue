@@ -47,6 +47,16 @@ workflows: sonarcloud: {
 
 				"""
 		}, {
+			name: "Run the tests and collect coverage"
+			run: """
+				python3 -m venv "$RUNNER_TEMP/coverage-venv"
+				python="$RUNNER_TEMP/coverage-venv/bin/python"
+				"$python" -m pip install --quiet --disable-pip-version-check coverage==7.10.6
+				PYTHONPATH=src "$python" -m coverage run -m unittest discover -s tests
+				"$python" -m coverage report --show-missing
+				"$python" -m coverage xml
+				"""
+		}, {
 			name: "SonarCloud scan"
 			uses: shared.#Actions.sonar.ref
 			with: args:       "${{ steps.pull.outputs.args }}"

@@ -18,4 +18,5 @@ output) and extended for pyrlyn/zjit.
   (`png`, `tokens`, `demo`, `zbmk`).
 - `load_report` / `charts_from_report` and `pyrlyn-charts zbmk REPORT.json`: read a
   [zbmk](https://github.com/pyrlyn/zbmk) JSON report (`format_version` 1-5) and draw invoke,
-  HTTP load and n2n charts. Official zbmk sample fixture: `tests/fixtures/zbmk-mobile.json`.
+  HTTP load and n2n charts. A case that is not `ok`, or a value missing from the report, is drawn
+  as `n/a`. Official zbmk sample fixture: `tests/fixtures/zbmk-mobile.json`.

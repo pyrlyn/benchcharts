@@ -35,6 +35,14 @@ jobs:
             -f head="$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" \
             --jq '.[0] // empty | "-Dsonar.pullrequest.key=\(.number) -Dsonar.pullrequest.branch=\(.head.ref) -Dsonar.pullrequest.base=\(.base.ref)"')
           echo "args=$args" >> "$GITHUB_OUTPUT"
+      - name: Run the tests and collect coverage
+        run: |-
+          python3 -m venv "$RUNNER_TEMP/coverage-venv"
+          python="$RUNNER_TEMP/coverage-venv/bin/python"
+          "$python" -m pip install --quiet --disable-pip-version-check coverage==7.10.6
+          PYTHONPATH=src "$python" -m coverage run -m unittest discover -s tests
+          "$python" -m coverage report --show-missing
+          "$python" -m coverage xml
       - name: SonarCloud scan
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         with:

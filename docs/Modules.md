@@ -149,7 +149,7 @@ charts.
 - `resolve_ours(report, ours=None)`: the accent runtime. A given name must exist in the report;
   otherwise the first runtime with an `ok` case, or the first runtime listed.
 - `charts_from_report(report, ours=None)`: an ordered dict from file stem to `Chart`, one per kind
-  that has an `ok` case.
+  that has an `ok` case. Values come from `ok` cases only; everything else is drawn as `n/a`.
 - `ZbmkError` (a `ValueError`) for anything the loader cannot read.
 - `REPORT_FORMAT_MIN` is 1 and `REPORT_FORMAT_CURRENT` is 5. A version below 1 is rejected; a
   version other than 5 is recorded in the chart footnote.
@@ -177,7 +177,8 @@ Standalone, standard library only, not part of the installed package.
 - [scripts/zhttpd_results_to_zbmk.py](../scripts/zhttpd_results_to_zbmk.py): converts a result
   directory of the zhttpd benchmark script (`results.json`, `env.txt`, `raw/`) into a
   `format_version` 5 zbmk report with one `http_load` case per runtime and scenario. The third
-  argument is `ka` (keep-alive scenarios) or `new-conn` (one connection per request). See
+  argument is `ka` (keep-alive scenarios) or `new-conn` (one connection per request). A server
+  without a run of a scenario raises `MissingRunsError`, which names both. See
   [[docs/zhttpd-vs-nginx/README|zhttpd vs nginx]].
 
 ## Tests

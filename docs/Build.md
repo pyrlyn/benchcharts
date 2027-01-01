@@ -38,6 +38,15 @@ The zbmk tests read `tests/fixtures/zbmk-mobile.json` (the zbmk sample report, `
 and `tests/fixtures/zbmk-v5-mixed.json` (a synthetic `format_version` 5 report with invoke, HTTP
 load and n2n cases).
 
+The SonarCloud workflow runs the tests under `coverage` 7.10.6 ([.coveragerc](../.coveragerc)) and
+passes the report to the scan. To see the same numbers locally:
+
+```sh
+python3 -m pip install coverage==7.10.6
+PYTHONPATH=src python3 -m coverage run -m unittest discover -s tests
+python3 -m coverage report --show-missing
+```
+
 ## Packaging
 
 ```sh

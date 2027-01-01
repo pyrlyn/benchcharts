@@ -308,6 +308,15 @@ def _find_case(report, benchmark, runtime, kind):
     return None
 
 
+def _find_ok_case(report, benchmark, runtime, kind):
+    """The case whose values are drawn; one that is not `ok` has no result and gives n/a."""
+    for case in report["cases"]:
+        if (case["benchmark"] == benchmark and case["runtime"] == runtime and case["kind"] == kind
+                and case["status"] == STATUS_OK):
+            return case
+    return None
+
+
 def _stat(summary, name):
     if not isinstance(summary, dict):
         return None
@@ -317,11 +326,20 @@ def _stat(summary, name):
     return float(value)
 
 
-def _metric_stat(case, metric, stat):
+def _metric(case, metric):
     metrics = case.get("metrics") if case else None
     if not isinstance(metrics, dict):
         return None
-    return _stat(metrics.get(metric), stat)
+    return metrics.get(metric)
+
+
+def _metric_value(case, metric):
+    value = _metric(case, metric)
+    return None if value is None else float(value)
+
+
+def _metric_stat(case, metric, stat):
+    return _stat(_metric(case, metric), stat)
 
 
 def _cold_start_field(case, field="wall_ns"):
@@ -335,7 +353,7 @@ def _cold_start_field(case, field="wall_ns"):
 def _column_values(report, kind, benches, runtimes, get):
     rows = []
     for runtime in runtimes:
-        rows.append([get(_find_case(report, bench, runtime, kind)) for bench in benches])
+        rows.append([get(_find_ok_case(report, bench, runtime, kind)) for bench in benches])
     return rows
 
 
@@ -509,9 +527,8 @@ def _invoke_chart(report, ours):
     else:
         chart.add(_column_panel(
             "Throughput", "Operations per second \u00b7 higher is better",
-            benches, roles,
-            values(lambda c: None if not c or not c.get("metrics") else float(c["metrics"]["throughput_per_s"])),
-            "rate", unit_suffix="operations per second"))
+            benches, roles, values(lambda c: _metric_value(c, "throughput_per_s")), "rate",
+            unit_suffix="operations per second"))
         chart.add(_column_panel(
             "Median wall", "p50 of measured runs \u00b7 lower is better",
             benches, roles, values(lambda c: _metric_stat(c, "wall_ns", STAT_P50)), "time"))
@@ -573,7 +590,7 @@ def _http_load_chart(report, ours):
         for runtime in runtimes:
             row = []
             for bench, concurrency in categories:
-                case = _find_case(report, bench, runtime, KIND_HTTP_LOAD)
+                case = _find_ok_case(report, bench, runtime, KIND_HTTP_LOAD)
                 row.append(get(case, concurrency))
             rows.append(row)
         return rows
@@ -600,7 +617,7 @@ def _http_load_chart(report, ours):
     cold_rows = []
     for runtime in runtimes:
         cold_rows.append([
-            _load_cold_ttfb(_find_case(report, bench, runtime, KIND_HTTP_LOAD))
+            _load_cold_ttfb(_find_ok_case(report, bench, runtime, KIND_HTTP_LOAD))
             for bench in benches
         ])
     if any(v is not None for row in cold_rows for v in row):

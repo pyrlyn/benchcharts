@@ -6,11 +6,11 @@ import unittest
 from contextlib import redirect_stdout, redirect_stderr
 import xml.etree.ElementTree as ET
 
-from pyrlyn_charts import BASE, OURS, charts_from_report, load_report
+from pyrlyn_charts import BASE, OURS, ColumnPanel, charts_from_report, load_report
 from pyrlyn_charts.__main__ import main
 from pyrlyn_charts.zbmk import (
-    REPORT_FORMAT_CURRENT, REPORT_FORMAT_MIN, STATUS_OK, STATUS_UNAVAILABLE, ZbmkError,
-    normalize_status, resolve_ours,
+    REPORT_FORMAT_CURRENT, REPORT_FORMAT_MIN, STATUS_FAILED, STATUS_OK, STATUS_PENDING,
+    STATUS_UNAVAILABLE, ZbmkError, normalize_status, resolve_ours,
 )
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
@@ -167,6 +167,66 @@ class LoadV5MixedTest(unittest.TestCase):
         self.assertEqual(wasmtime.values, [400.0, 900.0])
         self.assertEqual(rps.series[0].role, OURS)
         self.assertEqual(rps.series[1].role, BASE)
+
+
+class CasesWithoutResultTest(unittest.TestCase):
+    """A case that is not `ok` keeps what it measured, but it is not a result."""
+
+    def setUp(self):
+        self.report = load_report(MIXED)
+
+    def case(self, runtime, kind):
+        return next(c for c in self.report["cases"] if c["runtime"] == runtime and c["kind"] == kind)
+
+    def values(self, chart, runtime):
+        """Values of one runtime in every column panel, keyed by panel title."""
+        return {panel.title: series.values for panel in chart.panels if isinstance(panel, ColumnPanel)
+                for series in panel.series if series.name == runtime}
+
+    def test_every_kind_draws_na_for_a_case_that_is_not_ok(self):
+        stems = {"invoke": "mixed-invoke", "http_load": "mixed-http-load", "n2n": "mixed-n2n"}
+        for status in (STATUS_FAILED, STATUS_PENDING, STATUS_UNAVAILABLE):
+            for kind, stem in stems.items():
+                with self.subTest(status=status, kind=kind):
+                    self.report = load_report(MIXED)
+                    before = charts_from_report(self.report, ours="kwa")[stem]
+                    self.case("kwa", kind)["status"] = status
+                    chart = charts_from_report(self.report, ours="kwa")[stem]
+                    kwa = self.values(chart, "kwa")
+                    self.assertTrue(kwa)
+                    for title, values in kwa.items():
+                        self.assertEqual(values, [None] * len(values), title)
+                    # The categories and the other runtime stay as they were.
+                    self.assertEqual([len(v) for v in kwa.values()],
+                                     [len(v) for v in self.values(before, "kwa").values()])
+                    self.assertEqual(self.values(chart, "wasmtime"), self.values(before, "wasmtime"))
+                    svg = chart.svg()
+                    ET.fromstring(svg)
+                    self.assertIn("n/a", svg)
+
+    def test_load_levels_of_a_failed_case_stay_as_na_columns(self):
+        self.case("wasmtime", "http_load")["load"]["levels"].pop()
+        self.case("kwa", "http_load")["status"] = STATUS_FAILED
+        chart = charts_from_report(self.report, ours="kwa")["mixed-http-load"]
+        throughput = chart.panels[0]
+        self.assertEqual(throughput.categories, ["c=8", "c=32"])
+        self.assertEqual(self.values(chart, "wasmtime")["Throughput"], [400.0, None])
+
+    def test_an_ok_case_is_used_when_the_same_case_also_failed(self):
+        failed = dict(self.case("kwa", "invoke"), status=STATUS_FAILED, metrics=None, cold_start=None)
+        expected = self.values(charts_from_report(self.report, ours="kwa")["mixed-invoke"], "kwa")
+        self.report["cases"].insert(0, failed)
+        chart = charts_from_report(self.report, ours="kwa")["mixed-invoke"]
+        self.assertEqual(self.values(chart, "kwa"), expected)
+
+    def test_missing_throughput_is_na(self):
+        del self.case("kwa", "invoke")["metrics"]["throughput_per_s"]
+        chart = charts_from_report(self.report, ours="kwa")["mixed-invoke"]
+        kwa = self.values(chart, "kwa")
+        self.assertEqual(kwa["Throughput"], [None])
+        self.assertIsNotNone(kwa["Median wall"][0])
+        self.assertIsNotNone(self.values(chart, "wasmtime")["Throughput"][0])
+        ET.fromstring(chart.svg())
 
 
 class CliTest(unittest.TestCase):
